@@ -1,0 +1,121 @@
+﻿/* Full-width section with gradient background */
+.full-width-section {
+    width: 100%;
+    padding: 30px 16px;
+    min-height: 90vh; /* vh = viewport height */
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #0a0a1a, #001f4d, #002d80); /* Gradient background */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start; /* Adjusted for no vertical centering */
+}
+
+    /* Logo centered on top */
+    .full-width-section .logo-wrap {
+        text-align: center;
+        margin-bottom: 20px;
+        position: sticky;
+    }
+
+    /* Logo styling */
+    .full-width-section .ffv-logo {
+        max-width: 160px; /* Logo size control */
+        height: auto;
+        object-fit: contain;
+        transition: filter 0.3s ease; /* Glow effect only */
+        filter: drop-shadow(0 0 12px rgba(0, 123, 255, 0.6)); /* Blue glow */
+    }
+
+        /* Hover effect for logo */
+        .full-width-section .ffv-logo:hover {
+            filter: drop-shadow(0 0 18px rgba(0, 191, 255, 0.9)); /* Stronger glow on hover */
+        }
+
+    /* Heading styling */
+    .full-width-section .record-heading {
+        display: inline-block;
+        background-color: transparent;
+        color: white;
+        padding: 14px 28px;
+        border-radius: 8px;
+        margin: 0 auto 30px;
+        font-weight: 700;
+        text-align: center;
+        font-size: 1.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        position: relative;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+        /* Adding underline effect on hover */
+        .full-width-section .record-heading::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: -8px;
+            left: 50%;
+            background: #00bfff; /* Neon blue */
+            transition: width 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .full-width-section .record-heading:hover::after {
+            width: 80%; /* Underline expands on hover */
+        }
+
+    /* Buttons row styling */
+    .full-width-section .buttons-row {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        padding: 10px;
+        position: relative; /* Keep buttons in place */
+    }
+
+    /* Individual button styling */
+    .full-width-section .record-btn {
+        background: #003366;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: background 0.3s ease, transform 0.3s ease;
+        width: 150px; /* Fixed width for buttons */
+    }
+
+        /* Button hover effect */
+        .full-width-section .record-btn:hover {
+            background: white;
+            color: #003366; /* Blue text on hover */
+            transform: translateY(-2px); /* Button lifts slightly */
+            outline: 3px solid #003366;
+        }
+
+        /* Button active effect */
+        .full-width-section .record-btn:active {
+            background: white;
+            color: #003366;
+            transform: translateY(1px); /* Button slightly depresses */
+        }
+
+    /* Form area styling */
+    .full-width-section .form-area {
+        margin-top: 18px;
+        display: block;
+        width: 100%;
+        max-width: 1100px;
+        margin-left: auto;
+        margin-right: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }

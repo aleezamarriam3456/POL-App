@@ -1,0 +1,122 @@
+﻿@page "/all-requests"
+@using POL_App.Models
+@using POL_App.Services
+@inject Entitled_POL_PNO_Service PolService
+@inject Entitled_POL_KM_Service PolKmService
+@inject Entitled_POL_RATE_Service PolRateService
+
+
+@using POL_App.Shared1
+@layout CustomLayout
+
+<head> 
+    <link href="css/ALLREQUEST.css" rel="stylesheet" />
+</head>
+
+
+<div class="allrequest-wrapper">
+    <!-- Top NAV / Heading -->
+    <div class="navbar d-flex justify-content-between align-items-center px-3 py-2">
+        <span class="navbar-title">POL</span> <!-- Left side -->
+        <img src="images/ffv-logo.png" alt="FFC Logo" class="ffv-logo" /> <!-- Right side -->
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content mt-3">
+        <h3 class="page-heading">All Requests</h3>
+
+        <table class="data-grid table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>PNO</th>
+                    <th>Designation</th>
+                    <th>KM</th>
+                    <th>Rate</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (allRequests != null && allRequests.Any())
+                {
+                    @foreach (var req in allRequests)
+                    {
+                        <tr>
+                            <td>@req.Id</td>
+                            <td>@req.Date.ToString("yyyy-MM-dd")</td>
+                            <td>@req.PNO</td>
+                            <td>@req.Designation</td>
+                            <td>
+                                <input type="number" step="0.01" class="form-control" @bind="req.KM" />
+                            </td>
+                            <td>
+                                <input type="number" step="0.01" class="form-control" @bind="req.Rate" />
+                            </td>
+                            <td>@req.Total</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center">No records found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Entitled_POL_PNO> pnoRecords;
+    private List<Entitled_POL_KM> kmRecords;
+    private List<POL_FuelRate> rateRecords;
+
+    private List<AllRequestView> allRequests;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Fetch all data from services
+        pnoRecords = await PolService.GetAllAsync();
+        kmRecords = await PolKmService.GetAllAsync();
+        rateRecords = await PolRateService.GetAllAsync();
+
+        // Create dictionaries to avoid duplicates and handle nullable values
+        var kmDict = kmRecords
+            .GroupBy(k => k.Designation)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(x => x.Date).First().KM ?? 0.0
+            );
+
+        var rateDict = rateRecords
+            .GroupBy(r => r.Designation)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(x => x.Date).First().Rate ?? 0.0
+            );
+
+        // Join PNO records with single KM & Rate per Designation
+        allRequests = pnoRecords.Select(p => new AllRequestView
+        {
+            Id = p.Id,
+            Date = p.Date,
+            PNO = p.Pno,
+            Designation = p.Designation,
+            KM = kmDict.ContainsKey(p.Designation) ? kmDict[p.Designation] : 0.0,
+            Rate = rateDict.ContainsKey(p.Designation) ? rateDict[p.Designation] : 0.0
+        }).ToList();
+    }
+
+    public class AllRequestView
+    {
+        public int Id { get; set; }
+        public DateTime Date { get; set; }
+        public string PNO { get; set; }
+        public string Designation { get; set; }
+        public double KM { get; set; }
+        public double Rate { get; set; }
+        public double Total => KM * Rate; // automatically recalculated
+    }
+}

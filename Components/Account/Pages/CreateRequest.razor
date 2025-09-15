@@ -1,0 +1,207 @@
+﻿@page "/CreateRequest"
+@using POL_App.Models
+@using POL_App.Services
+@inject NavigationManager NavigationManager
+@inject Entitled_POL_PNO_Service PolService
+@rendermode InteractiveServer
+@using POL_App.Shared1
+@layout CustomLayout
+
+<head>
+    <link href="css/CreateRequest.css" rel="stylesheet" />
+</head>
+
+
+
+<div class="page-logo">
+    <img src="images/FFC-Logo.png" alt="Company Logo">
+</div>
+
+
+<h3>POL PNO</h3>
+
+<div class="create-request-container">
+    <h4 class="create-request-heading">POL PNO</h4>
+
+    <div class="mb-3">
+        <label>Pno</label>
+        <input type="text" class="form-control" value="@RequestModel_PNO.Pno"
+               @oninput="e => RequestModel_PNO.Pno = e.Value.ToString()" />
+    </div>
+
+    <div class="mb-3">
+        <label>Designation</label>
+        <input type="text" class="form-control" value="@RequestModel_PNO.Designation"
+               @oninput="e => RequestModel_PNO.Designation = e.Value.ToString()" />
+    </div>
+
+    <div class="mb-3">
+        <label>Date</label>
+        <input type="date" class="form-control" value="@RequestModel_PNO.Date.ToString("yyyy-MM-dd")"
+               @onchange="e => RequestModel_PNO.Date = DateTime.Parse(e.Value.ToString())" />
+    </div>
+
+    <button class="btn create-request-button" style="background-color:navy; color:white;" @onclick="SubmitRequest_PNO">
+        Submit
+    </button>
+</div>
+
+<!-- Notifications -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    @foreach (var alert in Alerts)
+    {
+        <div class="toast show align-items-center text-white @alert.CssClass border-0 mb-2" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">@alert.Message</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" @onclick="() => RemoveAlert(alert)"></button>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="existing-records-container">
+    <h4>Existing POL PNO Records</h4>
+
+    @if (polPnoRecords == null || !polPnoRecords.Any())
+    {
+        <p><em>No records found.</em></p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var record in polPnoRecords)
+            {
+                <li class="@(selectedRecord == record ? "selected" : "")" @onclick="() => SelectRecord(record)">
+                    @record.Pno | @record.Designation | @record.Date.ToString("yyyy-MM-dd")
+                    @if (selectedRecord == record)
+                    {
+                        <span class="record-actions">
+                            <button class="btn-edit" @onclick:stopPropagation="true" @onclick="() => StartEdit(record)">Edit</button>
+                            <button class="btn-delete" @onclick:stopPropagation="true" @onclick="() => ConfirmDelete(record.Id)">Delete</button>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@if (deleteConfirmId != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CancelDelete"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete this record?</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CancelDelete">Cancel</button>
+                    <button class="btn btn-danger" @onclick="() => DeleteRecord(deleteConfirmId.Value)">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private Entitled_POL_PNO RequestModel_PNO = new Entitled_POL_PNO();
+    private List<Entitled_POL_PNO> polPnoRecords;
+    private Entitled_POL_PNO selectedRecord;
+
+    private List<AlertMessage> Alerts = new();
+    private int? deleteConfirmId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRecordsAsync();
+    }
+
+    private async Task LoadRecordsAsync()
+    {
+        polPnoRecords = await PolService.GetAllAsync();
+    }
+
+    private async Task SubmitRequest_PNO()
+    {
+        try
+        {
+            if (RequestModel_PNO.Id == 0)
+            {
+                var added = await PolService.CreateAsync(RequestModel_PNO);
+                polPnoRecords.Add(added);
+                ShowAlert("Record added successfully!", "bg-success");
+
+                // ✅ Navigate to POLKmRequestForm after successful add
+                NavigationManager.NavigateTo("/POLKmRequestForm");
+            }
+            else
+            {
+                await PolService.UpdateAsync(RequestModel_PNO);
+                ShowAlert("Record updated successfully!", "bg-warning");
+
+                // ✅ Navigate to POLKmRequestForm after successful update
+                NavigationManager.NavigateTo("/POLKmRequestForm");
+            }
+
+            RequestModel_PNO = new Entitled_POL_PNO();
+            selectedRecord = null;
+        }
+        catch (Exception ex)
+        {
+            ShowAlert($"Error: {ex.Message}", "bg-danger");
+        }
+    }
+
+
+    private void SelectRecord(Entitled_POL_PNO record)
+    {
+        selectedRecord = selectedRecord == record ? null : record;
+    }
+
+    private void StartEdit(Entitled_POL_PNO record)
+    {
+        // Use existing tracked entity to avoid EF Core tracking issues
+        RequestModel_PNO = record;
+        selectedRecord = record;
+        ShowAlert("Record is ready for editing", "bg-warning");
+    }
+
+    private void ConfirmDelete(int id) => deleteConfirmId = id;
+    private void CancelDelete() => deleteConfirmId = null;
+
+    private async Task DeleteRecord(int id)
+    {
+        await PolService.DeleteAsync(id);
+        polPnoRecords.RemoveAll(r => r.Id == id);
+        selectedRecord = null;
+        deleteConfirmId = null;
+        ShowAlert("Record deleted successfully!", "bg-danger");
+    }
+
+    private void ShowAlert(string message, string cssClass)
+    {
+        var alert = new AlertMessage { Message = message, CssClass = cssClass };
+        Alerts.Add(alert);
+        StateHasChanged();
+        _ = RemoveAlertAfterDelay(alert);
+    }
+
+    private async Task RemoveAlertAfterDelay(AlertMessage alert)
+    {
+        await Task.Delay(3000);
+        Alerts.Remove(alert);
+        StateHasChanged();
+    }
+
+    private void RemoveAlert(AlertMessage alert) => Alerts.Remove(alert);
+
+    private class AlertMessage
+    {
+        public string Message { get; set; }
+        public string CssClass { get; set; }
+    }
+}

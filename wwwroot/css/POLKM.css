@@ -1,0 +1,311 @@
+﻿/* ========================== */
+/* PAGE HEADING STYLING */
+/* ========================== */
+h3 {
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 30px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: white; /* pure white text */
+    position: relative; /* underline ke liye */
+    cursor: pointer;
+    background-color: transparent; /* Transparent background */
+}
+
+    /* ✅ underline effect */
+    h3::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 3px; /* underline thickness */
+        left: 50%;
+        bottom: -8px; /* text ke neeche */
+        background: #00bfff; /* neon blue underline */
+        transform: translateX(-50%);
+        transition: width 0.3s ease;
+    }
+
+    h3:hover::after {
+        width: 30%; /* underline expand on hover */
+    }
+
+
+
+/* ========================== */
+/* TOAST / ALERT NOTIFICATIONS */
+/* ========================== */
+.toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toast {
+    min-width: 250px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    opacity: 0;
+    animation: fadein 0.5s forwards, fadeout 0.5s 2.5s forwards;
+}
+
+.toast-success {
+    background-color: #4CAF50; /* green */
+    color: white;
+}
+
+.toast-warning {
+    background-color: #FFC107; /* yellow */
+    color: #333;
+}
+
+.toast-danger {
+    background-color: #F44336; /* red */
+    color: white;
+}
+
+@keyframes fadein {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeout {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+/* ========================== */
+/* BODY STYLING */
+/* ========================== */
+body {
+    background: linear-gradient(135deg, #0a0a1a, #001f4d, #002d80);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Wrapper to center the form */
+.create-request-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center; /* center vertically bhi ho jayega */
+    min-height: 100vh; /* pura viewport cover kare */
+    padding: 20px;
+}
+/* ========================== */
+/* FORM CONTAINER STYLING */
+/* ========================== */
+.create-request-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto 30px auto;
+    padding: 35px 30px;
+    background: #f0f8ff;
+    border-radius: 12px;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+}
+
+
+    .create-request-container:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .create-request-container label {
+        font-weight: 500;
+        margin-bottom: 5px;
+        display: block;
+        color: #333;
+    }
+
+    .create-request-container input[type="text"],
+    .create-request-container input[type="number"],
+    .create-request-container input[type="date"] {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 1rem;
+        margin-bottom: 20px;
+        background-color: #f8faff;
+        transition: border 0.3s, box-shadow 0.3s, background-color 0.3s;
+    }
+
+        .create-request-container input[type="text"]:focus,
+        .create-request-container input[type="number"]:focus,
+        .create-request-container input[type="date"]:focus {
+            border-color: navy;
+            background-color: #e6edff;
+            box-shadow: 0 0 8px rgba(0, 0, 128, 0.25);
+            outline: none;
+        }
+
+/* Submit button */
+.create-request-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    background: darkblue;
+    color: white;
+    font-weight: 600;
+    transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+}
+
+    .create-request-button:hover {
+        background-color: #432DD7; /* white bg on hover */
+        color: white;
+        transform: scale(1.03);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        border: 1px solid #3f51b5;
+    }
+
+
+.create-request-container h4 {
+    display: none;
+}
+
+/* ========================== */
+/* OUTPUT RECORDS CONTAINER */
+/* ========================== */
+.existing-records-container {
+    width: 100%;
+    max-width: 600px;
+    padding: 25px 20px;
+    margin: 0 auto 40px auto;
+    background: #f0f8ff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-top: 30px;
+}
+
+    .existing-records-container:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .existing-records-container h4 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: navy;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .existing-records-container ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .existing-records-container ul li {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background-color: #f8faff;
+            font-size: 1rem;
+            color: #333;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: background 0.3s, transform 0.2s;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .existing-records-container ul li:hover {
+                background-color: #e6edff;
+                transform: translateY(-1px);
+            }
+
+            .existing-records-container ul li.selected {
+                border: 2px solid navy;
+                background-color: #dde6ff;
+            }
+
+/* Actions container for Edit/Delete buttons */
+.record-actions {
+    display: flex;
+    gap: 5px;
+}
+
+/* Edit button */
+.btn-edit {
+    background-color: #f7c948; /* yellow */
+    border: none;
+    color: #333;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+    .btn-edit:hover {
+        background-color: #e6b800;
+        transform: scale(1.05);
+    }
+
+/* Delete button */
+.btn-delete {
+    background-color: #f44336; /* red */
+    border: none;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+    .btn-delete:hover {
+        background-color: #d32f2f;
+        transform: scale(1.05);
+    }
+
+/* ========================== */
+/* PAGE LOGO STYLING */
+/* ========================== */
+.page-logo {
+    text-align: center;
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+    .page-logo img {
+        max-width: 160px; /* logo ki size control */
+        height: auto;
+        filter: drop-shadow(0 0 12px rgba(0, 123, 255, 0.6)); /* 🔵 blue neon effect */
+        transition: transform 0.3s ease, filter 0.3s ease;
+    }
+
+        .page-logo img:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 18px rgba(0, 123, 255, 0.9));
+        }

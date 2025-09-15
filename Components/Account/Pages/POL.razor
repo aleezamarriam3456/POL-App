@@ -1,0 +1,180 @@
+﻿@page "/POL"
+@using POL_App.Data
+@using POL_App.Models
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext DbContext
+
+<h3 class="text-center mb-4">POL Records</h3>
+
+<div class="container">
+    <button class="btn btn-primary mb-3" @onclick="ShowAddForm">Add</button>
+
+    @if (showAddForm)
+    {
+        <div class="card mb-3 p-3 shadow-sm">
+            <div class="row g-2">
+                <div class="col-md-2">
+                    <input type="date" class="form-control" @bind="newRecord.Date" />
+                </div>
+                <div class="col-md-2">
+                    <select class="form-control" @bind="SelectedPno">
+                        <option value="">Select Pno</option>
+                        @foreach (var p in pnoList)
+                        {
+                            <option value="@p.Pno">@p.Pno</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" class="form-control" placeholder="Designation" @bind="newRecord.Designation" readonly />
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" placeholder="KM" @bind="newRecord.KM" readonly />
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" placeholder="Rate" @bind="newRecord.Rate" readonly />
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" placeholder="Amount" @bind="newRecord.Amount" readonly />
+                </div>
+            </div>
+            <div class="mt-2 text-end">
+                <button class="btn btn-success me-2" @onclick="AddRecord">Save</button>
+                <button class="btn btn-secondary" @onclick="CancelAdd">Cancel</button>
+            </div>
+        </div>
+    }
+
+    <table class="table table-bordered table-striped shadow-sm">
+        <thead style="background-color: navy; color: white;">
+            <tr>
+                <th>Date</th>
+                <th>Pno</th>
+                <th>Designation</th>
+                <th>KM</th>
+                <th>Rate</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var record in POLRecords)
+            {
+                <tr>
+                    <td>@record.Date.ToShortDateString()</td>
+                    <td>@record.Pno</td>
+                    <td>@record.Designation</td>
+                    <td>@record.KM</td>
+                    <td>@record.Rate</td>
+                    <td>@record.Amount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private bool showAddForm = false;
+    private POLRecordModel newRecord = new();
+    private List<POLRecordModel> POLRecords = new();
+
+    private List<Entitled_POL_PNO> pnoList = new();
+    private List<Entitled_POL_KM> kmList = new();
+    private List<POL_FuelRate> rateList = new();
+
+    private string SelectedPno
+    {
+        get => newRecord.Pno;
+        set
+        {
+            newRecord.Pno = value;
+            if (!string.IsNullOrEmpty(value))
+            {
+                var pnoRecord = pnoList.FirstOrDefault(p => p.Pno == value);
+                if (pnoRecord != null)
+                {
+                    newRecord.Designation = pnoRecord.Designation;
+
+                    var kmRecord = kmList.FirstOrDefault(k => k.Designation == newRecord.Designation);
+                    var rateRecord = rateList.FirstOrDefault(r => r.Designation == newRecord.Designation);
+
+                    newRecord.KM = kmRecord?.KM ?? 0;
+                    newRecord.Rate = rateRecord?.Rate ?? 0;
+                    newRecord.Amount = newRecord.KM * newRecord.Rate;
+                }
+            }
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load dropdown data
+        pnoList = await DbContext.EntitledPOLPNOs.OrderBy(p => p.Pno).ToListAsync();
+        kmList = await DbContext.POLKMRecords.ToListAsync();
+        rateList = await DbContext.POL_FuelRates.ToListAsync();
+
+        // Load existing POL records
+        POLRecords = await DbContext.POLRecords
+            .OrderBy(r => r.Date)
+            .Select(r => new POLRecordModel
+            {
+                Date = r.Date,
+                Pno = r.Pno,
+                Designation = r.Designation,
+                KM = r.KM,
+                Rate = r.Rate,
+                Amount = r.KM * r.Rate
+            })
+            .ToListAsync();
+    }
+
+    private void ShowAddForm()
+    {
+        showAddForm = true;
+        newRecord = new POLRecordModel { Date = DateTime.Now };
+    }
+
+    private void CancelAdd()
+    {
+        showAddForm = false;
+        newRecord = new POLRecordModel();
+    }
+
+    private async Task AddRecord()
+    {
+        newRecord.Amount = newRecord.KM * newRecord.Rate;
+
+        var entity = new POLRecord
+        {
+            Date = newRecord.Date,
+            Pno = newRecord.Pno,
+            Designation = newRecord.Designation,
+            KM = newRecord.KM,
+            Rate = newRecord.Rate
+        };
+
+        DbContext.POLRecords.Add(entity);
+        await DbContext.SaveChangesAsync();
+
+        POLRecords.Add(new POLRecordModel
+        {
+            Date = entity.Date,
+            Pno = entity.Pno,
+            Designation = entity.Designation,
+            KM = entity.KM,
+            Rate = entity.Rate,
+            Amount = entity.KM * entity.Rate
+        });
+
+        CancelAdd();
+    }
+
+    public class POLRecordModel
+    {
+        public DateTime Date { get; set; }
+        public string Pno { get; set; } = string.Empty;
+        public string Designation { get; set; } = string.Empty;
+        public double KM { get; set; }
+        public double Rate { get; set; }
+        public double Amount { get; set; }
+    }
+}

@@ -1,0 +1,254 @@
+﻿@page "/Account/Register"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using POL_App.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using POL_App.Shared1
+@layout CustomLayout
+
+<head>
+    <link href="css/Register.css" rel="stylesheet" />
+</head>
+
+
+<PageTitle>Register</PageTitle>
+<div class="register-container">
+    <div class="register-card">
+        <!-- 🔹 Left side Image -->
+        <div class="register-image-section">
+            <img src="images/Imagee.webp" alt="Register Image" />
+        </div>
+
+        <!-- 🔹 Right side Form -->
+        <div class="register-form">
+            <h1 class="register-title">Create Account</h1>
+            <p class="register-subtitle">Join us by creating a new account</p>
+
+            <StatusMessage Message="@Message" />
+
+            <EditForm Model="Input" OnValidSubmit="RegisterUser" FormName="register">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" role="alert" />
+
+                <!-- Name -->
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Name" class="form-control" placeholder="Enter your name" />
+                    <label>Name</label>
+                    <ValidationMessage For="() => Input.Name" class="text-danger" />
+                </div>
+
+                <!-- Phone Number -->
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Pno" class="form-control" placeholder="Enter phone number" />
+                    <label>Pno</label>
+                    <ValidationMessage For="() => Input.Pno" class="text-danger" />
+                </div>
+
+                <!-- Department -->
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Department" class="form-control" placeholder="Enter department" />
+                    <label>Department</label>
+                    <ValidationMessage For="() => Input.Department" class="text-danger" />
+                </div>
+
+                <!-- Designation -->
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Designation" class="form-control" placeholder="Enter designation" />
+                    <label>Designation</label>
+                    <ValidationMessage For="() => Input.Designation" class="text-danger" />
+                </div>
+
+                <!-- Email -->
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                    <label>Email</label>
+                    <ValidationMessage For="() => Input.Email" class="text-danger" />
+                </div>
+
+                <!-- Password -->
+                <div class="form-floating mb-3">
+                    <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" placeholder="password" />
+                    <label>Password</label>
+                    <ValidationMessage For="() => Input.Password" class="text-danger" />
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-floating mb-3">
+                    <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="confirm password" />
+                    <label>Confirm Password</label>
+                    <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                </div>
+
+                <button type="submit" class="register-btn">Register</button>
+            </EditForm>
+
+            <!-- 🔹 Display existing logged-in user data -->
+            @if (ExistingName != null)
+            {
+                <div class="mt-4 alert alert-info">
+                    <h5>Existing User Data</h5>
+                    <p><strong>Name:</strong> @ExistingName</p>
+                    <p><strong>Phone:</strong> @ExistingPno</p>
+                    <p><strong>Department:</strong> @ExistingDepartment</p>
+                    <p><strong>Designation:</strong> @ExistingDesignation</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(e => e.Description))}";
+
+    // Existing user fields
+    private string? ExistingName { get; set; }
+    private string? ExistingPno { get; set; }
+    private string? ExistingDepartment { get; set; }
+    private string? ExistingDesignation { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity != null && user.Identity.IsAuthenticated)
+        {
+            var userId = UserManager.GetUserId(user);
+            var currentUser = await UserManager.FindByIdAsync(userId);
+
+            if (currentUser != null)
+            {
+                ExistingName = currentUser.Name;
+                ExistingPno = currentUser.Pno;
+                ExistingDepartment = currentUser.Department;
+                ExistingDesignation = currentUser.Designation;
+
+                // Optional: Pre-fill form fields
+                Input.Name = currentUser.Name;
+                Input.Pno = currentUser.Pno;
+                Input.Department = currentUser.Department;
+                Input.Designation = currentUser.Designation;
+                Input.Email = currentUser.Email;
+            }
+        }
+    }
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        var user = CreateUser();
+
+        // Assign custom fields
+        user.Name = Input.Name;
+        user.Pno = Input.Pno;
+        user.Department = Input.Department;
+        user.Designation = Input.Designation;
+
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+        var emailStore = GetEmailStore();
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            identityErrors = result.Errors;
+            return;
+        }
+
+        Logger.LogInformation("User created a new account with password.");
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
+            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code, ["returnUrl"] = ReturnUrl }
+        );
+
+        await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
+
+        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            RedirectManager.RedirectTo(
+                "Account/RegisterConfirmation",
+                new Dictionary<string, object?> { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl }
+            );
+        }
+        else
+        {
+            await SignInManager.SignInAsync(user, isPersistent: false);
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+    }
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. Ensure it has a parameterless constructor.");
+        }
+    }
+
+    private IUserEmailStore<ApplicationUser> GetEmailStore()
+    {
+        if (!UserManager.SupportsUserEmail)
+        {
+            throw new NotSupportedException("The default UI requires a user store with email support.");
+        }
+        return (IUserEmailStore<ApplicationUser>)UserStore;
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        public string Name { get; set; } = "";
+
+        [Required]
+        public string Pno { get; set; } = "";
+
+        [Required]
+        public string Department { get; set; } = "";
+
+        [Required]
+        public string Designation { get; set; } = "";
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [StringLength(100, MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}
+

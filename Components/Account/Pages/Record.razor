@@ -1,0 +1,59 @@
+﻿@page "/Record"
+@using POL_App.Models
+@using POL_App.Services
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@using POL_App.Shared1
+@layout CustomLayout
+
+<head>
+    <link href="css/Record.css" rel="stylesheet" />
+</head>
+
+
+<!-- Container -->
+<div class="record-page full-width-section">
+    <!-- Logo (put your logo at wwwroot/images/ffv-logo.png) -->
+    <div class="logo-wrap">
+        <img src="images/FFC-Logo.png" alt="FFV Logo" class="ffv-logo" />
+    </div>
+
+    <!-- Heading -->
+    <h3 class="record-heading">Record</h3>
+
+    <!-- Buttons row (single-line) -->
+    <div class="buttons-row">
+        <!-- NOTE: attribute strings use single quotes so the inner C# string can use double quotes -->
+        <button class="record-btn" @onclick='() => ShowForm("CreateRequest")'>Create Request</button>
+        <button class="record-btn" @onclick='() => ShowForm("POLKmRequestForm")'>POL KM Request</button>
+        <button class="record-btn" @onclick='() => ShowForm("POLRATEFORM")'>POL Rate Form</button>
+        <button class="record-btn" @onclick='() => Navigation.NavigateTo("/all-requests")'>All Requests</button>
+
+    </div>
+
+    <!-- Forms area -->
+    <div class="form-area">
+        @if (selectedForm == "CreateRequest")
+        {
+            <CreateRequest />
+        }
+        else if (selectedForm == "POLKmRequestForm")
+        {
+            <POLKmRequestForm />
+        }
+        else if (selectedForm == "POLRATEFORM")
+        {
+            <POLRATEFORM />
+        }
+    </div>
+</div>
+
+@code {
+    // default: no form shown (or set to "CreateRequest" to show that one on load)
+    private string selectedForm = string.Empty;
+
+    private void ShowForm(string formName)
+    {
+        selectedForm = formName;
+    }
+}
